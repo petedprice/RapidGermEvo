@@ -1,0 +1,460 @@
+---
+title: "Evolution of the female germline"
+author: "Price et al."
+date: "`r Sys.Date()`"
+geometry: margin=2cm
+output:
+  pdf_document:
+    toc: true
+    toc_depth: 3
+    latex_engine: xelatex
+    fig_width: 8
+    fig_height: 6
+  html_document:
+    toc: true
+    toc_float: true
+    toc_depth: 3
+    theme: flatly
+    fig_width: 8
+    fig_height: 6
+    code_folding: hide
+---
+
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(
+  echo = knitr::is_html_output(),
+  warning = FALSE,
+  message = FALSE,
+  fig.align = "center",
+  cache = TRUE,
+  out.width = '95%'
+)
+
+setwd("~/Documents/Science/PostDoc2025/Projects/2025/Network_analyses/")
+```
+
+# Data set up 
+
+## R Packages 
+
+```{r packages, warning = FALSE, message = FALSE }
+library(tidyverse)
+library(ape)
+library(glmmTMB)
+library(ggtree)
+library(aplot)
+library(fitdistrplus)
+library(Seurat)
+library(edgeR)
+library(RColorBrewer)
+library(ggpubr)
+library(SCENIC)
+library(GenomicRanges)
+library(GenomicFeatures)
+library(rtracklayer)
+library(magick)
+library(ggpattern)
+library(GGally)
+library(rstatix)
+library(boot)
+library(glmmTMB)
+library(DHARMa)
+library(broom.mixed)
+library(gt)
+library(knitr)
+library(cowplot)
+library(patchwork)
+library(ggrepel)
+library(forcats)
+library(ape)
+library(phangorn)
+library(emmeans)
+
+
+select <- dplyr::select
+rename <- dplyr::rename
+merge <- base::merge
+unique <- base::unique
+n <- dplyr::n
+```
+  
+
+## Pre-run following scripts from the pre_markdown folder 
+
+**ANNOTATION.R**
+
+  - Creates annotation dataframes with additional data including GC content, exon lengths etc.
+
+**APLS_celltype_ID.R:** 
+  
+  - Integrate samples within sex but across stages using harmony
+  - Identify cell types for Mallard
+
+**GUI_PHE_cluster.R:**
+
+- Integrate samples within sex but across stages using harmony for guineafowl and pheasant
+
+**GUI_PHE_celltype_ID.R:**
+
+- Identify celltypes for guineafowl and pheasant
+
+**ALL_SPECIES_DGE_TAU.R**
+
+- Identify differentially expressed genes between the sexes in each species and calculate tau values for tissue specificity
+
+**OMEGAS.R**
+
+- Read in PAML outputs and output table of dN/dS values and annotation information
+
+**APLS_GRAPHS.R**
+
+- Create summary graph info for mallard 
+
+**POPGEN_MKT.R**
+
+- Read in popgen stats from pixy and run mcdonald kreitman test
+- Output table with stats included
+
+**GC_CONTENT.R**
+
+- Calculate GC content, GC3 and ENC for each gene
+
+**OOGENSIS.R**
+
+- Subset data to oogenesis clusters, and produce UMAPs and identify marker genes
+
+**SPERMATOGENESIS.R**
+
+- Subset data to spermatogenesis clusters, and produce UMAPs and identify marker genes
+
+## Read data 
+
+Read in following datasets 
+
+- DGE data
+- Celltype marker data
+- Integrated seurat objects for all three species
+- dNdS values 
+- mallard graph data
+- popgen stats and mkt values including DoS static
+- GC values for each gene
+- UMAP Plot data 
+
+```{r load-data-sets}
+source("scripts/dur_markdown/load_data.R")
+
+
+```
+
+
+
+```{r load-functions, cache = F}
+source('scripts/dur_markdown/FUNCTIONS.R')
+source('scripts/dur_markdown/USEFULL_OBJECTS.R')
+
+
+```
+
+\pagebreak
+
+# Abstract
+```{r abstract, child = 'text/abstract.Rmd'}
+ 
+```
+
+\pagebreak
+
+# Introduction 
+```{r intro, child = 'text/introduction.Rmd'}
+ #, child = 'text/introduction.Rmd'
+```
+
+\pagebreak
+
+# Results 
+```{r results1}
+ #, child = 'text/results.Rmd'
+```
+
+
+
+```{r intro_fig}
+source("scripts/dur_markdown/figure_1.R")
+```
+
+\pagebreak
+
+
+```{r figure-2, fig.height = 8, fig.width =12, out.width = "95%"}
+source('scripts/dur_markdown/figure_2_umap_dge.R')
+Figure2
+
+
+
+#need to fix Sup dotplot figures script to run in markdown
+```
+### Figure 1 Atlas of the mallard gonad
+UMAP of **A** testes and **B** ovaries of mallard. UMAPs, coloured by stage for the testes **C** and ovaries **D**. **E** Number of differentially expressed genes.
+
+
+\pagebreak
+
+
+```{r figure-3-data, echo = FALSE}
+source("scripts/dur_markdown/figure_3_data.R")
+source("scripts/dur_markdown/dNdS_piNpiS_models.R")
+source("scripts/dur_markdown/figure_3_data_stage_aware.R")
+
+
+
+
+```
+
+\pagebreak
+
+
+```{r fig3-plot, fig.height = 9, fig.width = 6, out.width = "70%"}
+Fig3 <- ggarrange( 
+          piNpiS_plot, 
+          spm_plot + theme(strip.text = element_blank()), 
+          graph_plot+ theme(strip.text = element_blank()) , nrow = 3,labels = LETTERS, align = 'v', 
+          heights = c(1.15,1,1), 
+          vjust = c(1.5,0,0))
+ggsave("plots/manuscript/figure3.pdf", Fig3, height = 6, width = 6)
+system('open plots/manuscript/figure3.pdf')
+
+
+
+
+```
+### Figure 2 Evolution of sex-biased genes across the gonad
+Selection statistic shown for sex-biased genes differentially expressed in either HH41 or HH45. **A**: dNdS, **B** piNpiS, **C** Tajima's D. Pleiotropy measures **D** tau and **E** graph eigenvector centrality. Fnet refers to a GRN built in SCENIC from ovary data and Mnet refers to a GRN built from testes data. Significance measures are shown as \* *p* < 0.05, \*\* *p* < 0.01, \*\*\* *p* < 0.001, \*\*\*\* *p* < 0.0001 from a wilcox test with BH correction for multiple testing.
+
+
+\pagebreak
+
+
+
+\pagebreak
+
+``` {r mallard-germline, fig.height = 5, fig.width = 10, out.width = "90%"}
+source("scripts/dur_markdown/figure_4_mallard_oogenesis_scindex.R")
+Figure4
+```
+### Figure 4 Oogenesis in the mallard 
+
+
+
+```{r turnover data}
+source("scripts/dur_markdown/turnover_data.R")
+
+
+```
+
+
+
+```{r fig5-plot turnover , fig.height = 8, fig.width = 6, out.width = "90%", results = 'hide'}
+source("scripts/dur_markdown/figure5_turnover_phylo_panel.R")
+source("scripts/dur_markdown/figure_5_to_plots_abrv.R")
+Figure5
+
+
+
+```
+### Figure 3 Gene expression turnover. 
+Shown are dN/dS values for classes of genes that are sex-biased in just the mallard (1/3), sex-biased in the mallard and one other species (2/3), or sex in all three species (3/3).  Significance measures are shown as \* *p* < 0.05, \*\* *p* < 0.01, \*\*\* *p* < 0.001, \*\*\*\* *p* < 0.0001 from a wilcox test with BH correction for multiple testing.
+
+
+
+\pagebreak
+
+
+# Supplementary
+
+## Supplementary figures
+
+
+```{r SX Pheasant and Guineafowl atlas, fig.height = 15, fig.width = 10, out.width = "90%"}
+
+source("scripts/dur_markdown/nme_phe_atlas.R")
+gui_nme_atlas
+ggsave('plots/manuscript/SX_all_species_atlas.pdf', gui_nme_atlas, 
+       height = 15, width = 10)
+system('open plots/manuscript/SX_all_species_atlas.pdf')
+
+
+```
+### Figure SX Atlas of Pheasant and Guineafowl
+
+```{r SX-turnover, fig.height = 10, fig.width = 8, out.width = "90%"}
+# source("scripts/dur_markdown/PHE_NME_TO_PLOTS.R")
+# ggarrange(plotlist = list(apls_to[[1]], pheasant_to[[1]], guineafowl_to[[1]]),
+#           labels = c("A", "B", "C"), nrow = 3, ncol = 1) %>%
+#   print()
+
+```
+### Figure SX turnover all species
+
+\pagebreak
+
+```{r, fig.height = 10, fig.width = 8, out.width = "90%"}
+#sup_params
+```
+### Figure SX turnover sup params 
+
+\pagebreak
+
+``` {r fig4-all-species, fig.height = 12, fig.width = 12, out.width = "80%"}
+source("scripts/dur_markdown/figure_SX_all_species_oogenesis.R")
+SX_oogenesis
+```
+### Figure SX, selection across oogenesis in all species. 
+Shown are UMAPs of the female germline for **A** mallard, **D** guineafowl, and **G** pheasant. **B, E, H** dN/dS values for marker genes for each stage within prophase in each species and the accompanying number of marker genes in each stage shown below. **C, F, I** Fraction of reads mapping to intergenic regions for each stage within prophase in each species.
+
+\pagebreak
+
+```{r all_species_int_plot, fig.height = 10, fig.width = 8, out.width = "90%"}
+source("scripts/dur_markdown/all_species_int.R")
+sup_all_int_plot
+```
+### Figure SX all species integrated
+
+\pagebreak
+
+``` {r sup figX mallard, fig.height = 7, fig.width = 7, out.width = "90%"}
+cor_plots(germ_plot_data$DuckF) 
+```
+### Figure SX Mallard lncRNA, intergenic mapping, and cell weighted dN/dS and tau
+
+
+\pagebreak
+
+``` {r sup figX guineafowl, fig.height = 7, fig.width = 7, out.width = "90%"}
+cor_plots(germ_plot_data$GuineafowlF) 
+```
+### Figure SX Guineafowl lncRNA, intergenic mapping, and cell weighted dN/dS and tau
+
+\pagebreak
+
+``` {r sup figX pheasant, fig.height = 7, fig.width = 7, out.width = "90%"}
+cor_plots(germ_plot_data$PheasantF) 
+```
+### Figure SX Pheasant  lncRNA, intergenic mapping, and cell weighted dN/dS and tau
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+\pagebreak
+
+## Supplementary tables
+
+
+```{r cell summary info}
+cell_summary_table <- rbind(
+  plot_data$DuckF$UMAP[,c("celltype", "stage", "sex", "sample")], 
+  plot_data$DuckM$UMAP[,c("celltype", "stage", "sex", "sample")]) %>% 
+  mutate(HH = ifelse(stage == "Early", "HH41", "HH45"))
+
+
+cell_summary_table %>% 
+  group_by(sex) %>% 
+  reframe(n =n()) %>% 
+  kable(., caption = 'Number of cells per sex')
+
+cell_summary_table %>% 
+  group_by(sex, sample, HH) %>% 
+  reframe(n =n()) %>% 
+  kable(, caption = 'Number of cells per sample, sex and stage')
+S1 <- cell_summary_table %>% 
+  group_by(sex, sample, celltype, HH) %>% 
+  reframe(n =n()) 
+write.csv(S1, "data/manuscript/supplementary_tables/cell_no.csv")
+S1 %>% 
+  kable(., caption = 'Number of cells per celltype per sample, sex, stage etc')
+
+
+
+```
+### Table SX Cell number summaries
+
+
+```{r dnds-model-table, table.width = '80%'}
+kable(dnds_model_table, caption = 'Model summary for dNdS against sex-bias')
+```
+### Table SX dnds model estimates
+
+```{r pinpis-model-table}
+kable(pinpis_model_table, caption = 'Model summary for piNpiS against sex-bias')
+
+```
+### Table SX piNpiS model estimates
+
+```{r DoS}
+germ_chi <- piNpiS_model_data_tmp %>% 
+  filter(!is.na(DoS)) %>% 
+  group_by(Germ_sig, sel) %>% 
+  reframe(n = n()) %>% 
+  pivot_wider(names_from = Germ_sig, values_from = n) %>% 
+  tibble::column_to_rownames(var = "sel") %>% 
+  chisq.test() 
+
+germ_chi_table <- germ_chi$stdres %>% 
+  as.data.frame() %>% 
+  mutate(p = c(round(germ_chi$p.value,4), "", ""), 
+         df = c(germ_chi$parameter, "", ""),
+         X2 = c(round(germ_chi$statistic,4), "", ""))
+
+
+soma_chi <- piNpiS_model_data_tmp %>% 
+  filter(!(Soma_sig %in% c(NA, "NoExp"))) %>% 
+  filter(!is.na(DoS)) %>% 
+  group_by(Soma_sig, sel) %>% 
+  reframe(n = n()) %>% 
+  pivot_wider(names_from = Soma_sig, values_from = n) %>% 
+  tibble::column_to_rownames(var = "sel") %>% 
+  chisq.test()
+
+soma_chi_table <- soma_chi$stdres %>%
+  as.data.frame() %>% 
+    mutate(p = c(round(soma_chi$p.value,4), "", ""), 
+         df = c(soma_chi$parameter, "", ""),
+         X2 = c(round(soma_chi$statistic,4), "", ""))
+
+kable(germ_chi_table, caption = "Chi-squared test for DoS in germline")
+kable(soma_chi_table, caption = "Chi-squared test for DoS in somatic cells")
+```
+### Table SX DoS for sex-bias genes chisquared test
+
+```{r turnover chisquared for direction of selection stats}
+kable(germ_chi_table, caption = 'chisquared residuals for turnover classes for germ cells')
+kable(sup_chi_table, caption = 'chisquared residuals for turnover classes for supporting cells')
+```
+### Table SX turnover DoS chisqaured test 

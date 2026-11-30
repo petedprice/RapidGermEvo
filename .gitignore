@@ -1,0 +1,52 @@
+# ---- R / RStudio ----
+.Rproj.user/
+.Rhistory
+.RData
+.Ruserdata
+*.RData
+*.Rdata
+*.rds
+*.rdb
+*.rdx
+
+# ---- knitr / rmarkdown caches & rendered outputs ----
+*_cache/
+*_files/
+SAVE_MD/
+*.html
+
+# ---- Large data / external resources (keep locally, not in git) ----
+data/
+orthodb/
+GenEra/
+archive/
+
+# ---- Generated outputs ----
+plots/
+figures/
+Presentations/
+Manuscript/
+Rplot*.png
+*.pdf
+*.tiff
+*.pptx
+*.docx
+*.xlsx
+
+# ---- Big bioinformatics formats, wherever they appear ----
+*.vcf
+*.gff
+*.bed
+*.fna
+*.faa
+*.fa
+*.fasta
+*.feather
+*.tre
+*.zip
+*.gz
+*.tar
+
+# ---- OS / editor junk ----
+.DS_Store
+~$*
