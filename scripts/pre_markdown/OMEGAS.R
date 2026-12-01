@@ -5,8 +5,7 @@ library(plyranges)
 library(rtracklayer)
 select <- dplyr::select
 rename <- dplyr::rename 
-
-rm = list(ls())
+rm(list = ls())
 
 z <- import('data/genome_files/gffs/Anas_platyrhynchos.gff') %>% as.data.frame() %>% 
   dplyr::select(gene, ID) %>% 
@@ -63,11 +62,9 @@ get_omega_func <- function(x, species){
   
   bc_numbers <- branch_check[[1]]
   bc_names <- branch_check[[2]]
-  writeLines(bc_numbers, "tmp_bc_numbers.txt")
-  writeLines(bc_names, "tmp_bc_names.txt")
+  bc_numbers_tree <- read.tree(text = bc_numbers)$tip.label
+  bc_names_tree <- read.tree(text = bc_names)$tip.label
   
-  bc_numbers_tree <- read.tree("tmp_bc_numbers.txt")$tip.label
-  bc_names_tree <- read.tree("tmp_bc_names.txt")$tip.label
   names(bc_names_tree) <- bc_numbers_tree
   
   #use this naming to change species_node_name 

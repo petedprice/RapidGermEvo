@@ -23,7 +23,7 @@ load("data/popgen_stats.RData")
 omegas <- read.csv("data/all_sp_omega_genes.csv") %>% 
   filter(species == 'duck')
 #MKT test#
-z_tmp <- import('data/gffs/Anas_platyrhynchos.gff') %>% as.data.frame() 
+z_tmp <- import('data/genome_files/gffs/Anas_platyrhynchos.gff') %>% as.data.frame() 
 chr <- z_tmp %>% dplyr::select(chromosome, seqnames) %>% 
   filter(!is.na(chromosome) & !is.na(seqnames)) %>% 
   unique()
@@ -149,6 +149,7 @@ MKTs <- lapply(list.files("data/SNPEFF_PC/", full.names = T), function(x){
   bind_rows()
 
 MKTs <- MKTs %>% 
+  ungroup() %>% 
   mutate(DoS = (NdN/(NdN+SdS)) - (Pn/(Pn+Ps))) %>% 
   mutate(fisherp_fdr = p.adjust(fisherp), method = 'fdr') %>% 
   mutate(sel = 

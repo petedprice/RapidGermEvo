@@ -2,7 +2,6 @@ library(Seurat)
 library(tidyverse)
 library(RColorBrewer)
 library(ggpubr)
-library(SCENIC)
 rm(list = ls())
 options(future.globals.maxSize = Inf)
 
@@ -68,7 +67,7 @@ if (load_or_new == 'new'){
     obj <- FindNeighbors(obj, reduction = "harmony", dims = 1:pcs,  graph.name = "harmony_snn")
     obj <- FindClusters(obj, resolution = c(0.1, 0.2, 0.3, 0.4, 0.5,
                                             0.75, 1, 1.25, 1.5, 1.75, 2,
-                                            2.5, 3), graph.name = "harmony_snn")
+                                            2.5, 3, 5), graph.name = "harmony_snn")
     obj <- RunUMAP(obj, dims = 1:pcs, reduction = "harmony", reduction.name = 'umap.int.harmony')
     print('UMAP run')
     return(obj)
@@ -79,8 +78,13 @@ if (load_or_new == 'new'){
   load("data/seurat_objects/Integrated_harmony_objects.RData")
 }
 
-
 ## EXTRA RESOLUTION ##
+int_objs <- lapply(int_objs, function(x){
+  x <- FindClusters(x, resolution = 5, graph.name = "harmony_snn")
+  return(x)
+})
+
+
 
 ##CELLTYPE ID 3##
 lapply(int_objs, function(x){

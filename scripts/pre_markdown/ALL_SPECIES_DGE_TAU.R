@@ -16,9 +16,16 @@ sample_info <- read.csv("data/metadata_full.csv", header = F,
 
 load('data/phe_gui_harmony_objects.RData')
 load("data/gui_phe_metadatas_celltypes_harmony.RData")
+
 objs <- lapply(names(objs), function(x){
-  objs[[x]] <- AddMetaData(objs[[x]], mds[[x]])
+  obj <- objs[[x]]
+  obj <- AddMetaData(obj, mds[[x]])
+  DefaultAssay(obj) <- "RNA"
+  obj[['integrated']] <- NULL
+  obj[['SCT']] <- NULL
+  return(obj)
 })
+
 names(objs) <- names(mds)
 
 load("data/seurat_objects/Integrated_harmony_objects.RData")
@@ -29,6 +36,9 @@ int_objs <- sapply(names(int_objs), function(x){
   obj = subset(obj, subset = (!grepl("Unknown", celltype)))
   Idents(obj) <- "celltype"
   print(paste0("done", x))
+  DefaultAssay(obj) <- "RNA"
+  obj[['integrated']] <- NULL
+  obj[['SCT']] <- NULL
   return(obj)
 })
 
@@ -42,7 +52,7 @@ rm(objs)
 ##########################
 
 agg_objs <- lapply(int_objs, function(seur_obj){
-  agg <- AggregateExpression(seur_obj, assays = 'RNA', group.by = c('sample', 'sex', 'stage', 'species', 'celltype'), 
+  agg <- AggregateExpression(seur_obj, assays = 'RNA', group.by = c('sample', 'stage', 'celltype'), 
                              return.seurat = T)
   agg@meta.data$sex <- seur_obj@meta.data$sex[1]
   tmp_md <- seur_obj@meta.data %>% 
@@ -125,7 +135,7 @@ DGE_species <- lapply(c("Guineafowl", 'Pheasant', 'Duck'), function(sp){
       M_keep <- (rowSums(objs_M@assays$RNA$counts[,M_cells$cells] > 0) > (0.05 * length(M_cells$cells)))
       F_keep <- (rowSums(objs_F@assays$RNA$counts[,F_cells$cells] > 0) > (0.05 * length(F_cells$cells))) 
       
-      keep <- unique(names(M_keep)[M_keep],  names(F_keep)[F_keep])
+      keep <- unique(c(names(M_keep)[M_keep],  names(F_keep)[F_keep]))
       
       print(length(keep))
       
@@ -139,6 +149,9 @@ DGE_species <- lapply(c("Guineafowl", 'Pheasant', 'Duck'), function(sp){
       
       y <- y_save
       
+      if (st == "all"){
+        design <- if (st == "all") model.matrix(~ stage + sex, y$samples)
+      } else {}
       design <- model.matrix(~(sex), y$samples)
       keep <- filterByExpr(y, design)
       print('filt by expr')
